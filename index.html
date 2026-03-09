@@ -22,19 +22,8 @@
         }
 
         /* --- GLOBAL SELECTION LOCK --- */
-        * {
-            -webkit-tap-highlight-color: transparent;
-            -webkit-user-select: none; /* Safari */
-            -ms-user-select: none; /* IE 10 and 11 */
-            user-select: none; /* Standard syntax */
-        }
-
-        /* --- ENABLE SELECTION ONLY FOR INPUTS --- */
-        input, textarea {
-            -webkit-user-select: text !important;
-            -ms-user-select: text !important;
-            user-select: text !important;
-        }
+        * { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+        input, textarea { -webkit-user-select: text !important; user-select: text !important; }
 
         body {
             margin: 0; padding: 0; width: 100%; height: 100vh;
@@ -54,6 +43,20 @@
                 radial-gradient(circle at 50% 50%, #020408 0%, #000 100%);
         }
 
+        /* --- LANGUAGE SWITCHER --- */
+        .lang-switcher {
+            position: absolute; top: 20px; right: 20px; z-index: 1001;
+            display: flex; background: rgba(255,255,255,0.05);
+            padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+        .lang-btn {
+            padding: 6px 12px; border-radius: 8px; border: none;
+            background: transparent; color: #94a3b8; font-size: 12px;
+            font-weight: 600; cursor: pointer; transition: 0.3s;
+        }
+        .lang-btn.active { background: var(--primary); color: white; }
+
         /* --- NOTIFICATION BUBBLE --- */
         #status-bubble {
             position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
@@ -65,104 +68,78 @@
             transition: top 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
         }
         #status-bubble.show { top: 30px; }
+        .shake { animation: shakeAnim 0.4s both; }
+        @keyframes shakeAnim { 10%, 90% { transform: translate3d(-51%, 0, 0); } 20%, 80% { transform: translate3d(-48%, 0, 0); } 30%, 50%, 70% { transform: translate3d(-54%, 0, 0); } }
 
-        .shake { animation: shakeAnim 0.4s cubic-bezier(.36,.07,.19,.97) both; }
-        @keyframes shakeAnim {
-            10%, 90% { transform: translate3d(-51%, 0, 0); }
-            20%, 80% { transform: translate3d(-48%, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-54%, 0, 0); }
-            40%, 60% { transform: translate3d(-46%, 0, 0); }
-        }
-
-        /* --- CHAT AREA WITH MASK FADE --- */
+        /* --- CHAT AREA --- */
         .chat-container-main {
-            position: relative;
-            flex-grow: 1; width: 100%; max-width: 800px;
-            margin-top: 20px; overflow: hidden;
-            display: flex; flex-direction: column;
+            position: relative; flex-grow: 1; width: 100%; max-width: 800px;
+            margin-top: 20px; overflow: hidden; display: flex; flex-direction: column;
             -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
             mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
         }
-
-        #chat-history {
-            flex-grow: 1; overflow-y: auto; padding: 40px 20px;
-            display: flex; flex-direction: column; gap: 18px;
-            scrollbar-width: none;
-        }
+        #chat-history { flex-grow: 1; overflow-y: auto; padding: 40px 20px; display: flex; flex-direction: column; gap: 18px; scrollbar-width: none; }
         #chat-history::-webkit-scrollbar { display: none; }
 
         .msg-bubble {
             max-width: 75%; padding: 14px 22px; border-radius: 24px;
-            backdrop-filter: blur(20px) saturate(160%);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            font-size: 15px; line-height: 1.5; position: relative;
-            animation: bubblePop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            word-wrap: break-word;
-            flex-shrink: 0;
+            backdrop-filter: blur(20px) saturate(160%); border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 15px; line-height: 1.5; animation: bubblePop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            word-wrap: break-word; flex-shrink: 0;
         }
-
-        .msg-bubble::before {
-            content: ""; position: absolute; top: 0; left: 0; right: 0; height: 50%;
-            background: linear-gradient(to bottom, var(--glass-shine), transparent);
-            pointer-events: none;
-        }
-
-        .user-msg { align-self: flex-end; background: rgba(0, 122, 255, 0.25); border-color: rgba(0, 122, 255, 0.4); color: white; border-bottom-right-radius: 6px; box-shadow: 0 8px 32px -8px var(--primary-glow); }
-        .admin-msg { align-self: flex-start; background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border-bottom-left-radius: 6px; box-shadow: 0 8px 32px -8px rgba(0,0,0,0.5); }
-
+        .user-msg { align-self: flex-end; background: rgba(0, 122, 255, 0.25); border-color: rgba(0, 122, 255, 0.4); border-bottom-right-radius: 6px; }
+        .admin-msg { align-self: flex-start; background: rgba(255, 255, 255, 0.08); border-bottom-left-radius: 6px; }
         @keyframes bubblePop { from { opacity: 0; transform: scale(0.8) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 
-        /* --- LOGO & SOCIAL --- */
+        /* --- LOGO & UI --- */
         .master-container { position: relative; margin-top: 5vh; display: flex; align-items: center; justify-content: center; z-index: 20; }
-        .logo-container { transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.2s ease-out; cursor: pointer; position: relative; z-index: 21; }
+        .logo-container { transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.2s ease-out; cursor: pointer; }
         .main-logo { width: 190px; filter: drop-shadow(0 15px 35px rgba(0, 122, 255, 0.3)); animation: idleFloat 5s ease-in-out infinite; }
-        .shine-trigger { animation: smoothPulse 0.8s ease-out; }
-        @keyframes smoothPulse { 0% { filter: brightness(1) drop-shadow(0 0 0px var(--primary)); } 50% { filter: brightness(2) drop-shadow(0 0 50px var(--primary)); } 100% { filter: brightness(1) drop-shadow(0 15px 35px rgba(0, 122, 255, 0.3)); } }
         @keyframes idleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 
         .social-menu { position: absolute; top: 50%; left: 50%; width: 0; height: 0; pointer-events: none; z-index: 15; }
         .social-orb {
-            position: absolute; width: 55px; height: 55px;
-            background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(15px);
-            border: 1px solid var(--border); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            color: white; font-size: 22px; text-decoration: none; opacity: 0;
-            transition: opacity 0.5s, transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), translate 0.5s ease-out;
-            pointer-events: auto;
+            position: absolute; width: 55px; height: 55px; background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(15px); border: 1px solid var(--border); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; color: white;
+            opacity: 0; transition: 0.5s; pointer-events: auto;
         }
         .active .social-orb { opacity: 1; }
         .active .social-orb:nth-child(1) { transform: translate(-180px, -80px); }
         .active .social-orb:nth-child(2) { transform: translate(120px, -80px); }
         .active .social-orb:nth-child(3) { transform: translate(-180px, 80px); }
         .active .social-orb:nth-child(4) { transform: translate(120px, 80px); }
-        .social-orb:hover { background: var(--primary); border-color: #fff; box-shadow: 0 0 30px var(--primary); scale: 1.2; }
 
-        /* --- CHAT UI --- */
         .chat-wrapper { width: 100%; max-width: 850px; margin-top: auto; margin-bottom: 30px; padding: 0 20px; box-sizing: border-box; z-index: 30; }
         .unified-message-bar {
-            display: flex; align-items: center; gap: 8px;
-            background: var(--input-bg); border-radius: 32px; border: 1px solid var(--border);
-            padding: 10px 18px; backdrop-filter: blur(35px) saturate(150%);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); transition: all 0.4s ease;
+            display: flex; align-items: center; gap: 8px; background: var(--input-bg);
+            border-radius: 32px; border: 1px solid var(--border); padding: 10px 18px;
+            backdrop-filter: blur(35px); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
         }
 
         .email-field {
             background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
             border-radius: 20px; padding: 8px 15px; color: white; outline: none;
-            width: 0; opacity: 0; transition: all 0.4s ease; pointer-events: none; font-size: 14px;
+            width: 0; opacity: 0; transition: 0.4s ease; pointer-events: none; font-size: 14px;
         }
         .email-field.expanded { width: 190px; opacity: 1; pointer-events: auto; margin-left: 5px; border-color: var(--primary); }
 
         textarea#message-input { flex-grow: 1; background: transparent; border: none; color: #fff; font-size: 16px; resize: none; height: 24px; outline: none; font-family: inherit; margin-left: 10px; }
         .icon-btn { background: rgba(255,255,255,0.05); border: none; color: #94a3b8; cursor: pointer; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.3s; flex-shrink: 0; }
-        .icon-btn:hover { background: rgba(255, 255, 255, 0.15); color: white; transform: scale(1.1); }
-        .send-btn { background: var(--primary); color: #fff !important; box-shadow: 0 4px 25px var(--primary-glow); }
-        .send-btn.locked { background: #ef4444 !important; box-shadow: 0 4px 25px rgba(239, 68, 68, 0.5) !important; cursor: not-allowed; }
+        .send-btn { background: var(--primary); color: #fff !important; }
+        .send-btn.locked { background: #ef4444 !important; cursor: not-allowed; }
         
-        #copyrighted { color: rgba(148, 163, 184, 0.15); font-size: 11px; margin-bottom: 15px; letter-spacing: 0.5px; }
+        #copyrighted { color: rgba(148, 163, 184, 0.15); font-size: 11px; margin-bottom: 15px; }
     </style>
 </head>
-<body oncontextmenu="return false;"> <div id="status-bubble"></div>
+<body oncontextmenu="return false;">
+
+    <div class="lang-switcher">
+        <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" id="btn-th" onclick="setLang('th')">TH</button>
+    </div>
+
+    <div id="status-bubble"></div>
 
     <div class="master-container">
         <div class="social-menu" id="social-menu">
@@ -187,9 +164,9 @@
                 <label for="file-upload" class="icon-btn"><span class="material-symbols-outlined">add</span></label>
                 
                 <button type="button" class="icon-btn" id="email-toggle"><span class="material-symbols-outlined">alternate_email</span></button>
-                <input type="email" name="email" id="email-input" class="email-field" placeholder="Email required">
+                <input type="email" name="email" id="email-input" class="email-field">
 
-                <textarea id="message-input" name="message" placeholder="Ask CarSpire Thailand..." required></textarea>
+                <textarea id="message-input" name="message" required></textarea>
                 
                 <button type="submit" id="submit-btn" class="icon-btn send-btn"><span id="send-icon" class="material-symbols-outlined">send</span></button>
             </div>
@@ -199,21 +176,61 @@
     <p id="copyrighted">&copy; 2025 CarspireThailand YouTube Channel. All rights reserved.</p>
 
     <script>
-        // ... Same logic as before ...
         const chatHistory = document.getElementById('chat-history');
         const emailInput = document.getElementById('email-input');
         const statusBubble = document.getElementById('status-bubble');
         const container = document.getElementById('logo-container');
         const logoImg = document.getElementById('logo-img');
         const menu = document.getElementById('social-menu');
-        const orbs = document.querySelectorAll('.social-orb');
         const submitBtn = document.getElementById('submit-btn');
         const sendIcon = document.getElementById('send-icon');
+        const messageInput = document.getElementById('message-input');
+
+        // Translation Data
+        const i18n = {
+            en: {
+                placeholder: "Message CarSpire Thailand...",
+                emailPlaceholder: "Email required",
+                success: "Message Sent Successfully!",
+                emailReq: "Email Required",
+                cooldown: "Cooldown for 7 hours",
+                adminReply: "Your message has been delivered to CarSpire Thailand. We'll reply to your email as soon as possible!"
+            },
+            th: {
+                placeholder: "ส่งข้อความถึง CarSpire Thailand...",
+                emailPlaceholder: "กรุณาระบุอีเมล",
+                success: "ส่งข้อความสำเร็จแล้ว!",
+                emailReq: "จำเป็นต้องระบุอีเมล",
+                cooldown: "กรุณารออีก 7 ชั่วโมง",
+                adminReply: "ข้อความของคุณถูกส่งถึง CarSpire Thailand แล้ว เราจะตอบกลับทางอีเมลของคุณโดยเร็วที่สุด!"
+            }
+        };
+
+        let currentLang = localStorage.getItem('cs_lang') || 'en';
+
+        function setLang(lang) {
+            currentLang = lang;
+            localStorage.setItem('cs_lang', lang);
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+            document.getElementById('btn-th').classList.toggle('active', lang === 'th');
+            
+            messageInput.placeholder = i18n[lang].placeholder;
+            emailInput.placeholder = i18n[lang].emailPlaceholder;
+            
+            // Translate all existing admin messages in chat history
+            const adminMessages = chatHistory.querySelectorAll('.admin-msg');
+            adminMessages.forEach(msg => {
+                if (msg.innerText === i18n.en.adminReply || msg.innerText === i18n.th.adminReply) {
+                    msg.innerText = i18n[lang].adminReply;
+                }
+            });
+        }
 
         function checkCooldown() {
             const count = parseInt(localStorage.getItem('cs_msg_count') || '0');
             const cooldownUntil = parseInt(localStorage.getItem('cs_cooldown_until') || '0');
             const now = Date.now();
+            
             if (now < cooldownUntil || count >= 4) {
                 submitBtn.classList.add('locked');
                 sendIcon.innerText = 'lock';
@@ -227,18 +244,6 @@
             sendIcon.innerText = 'send';
             return false;
         }
-
-        window.onload = () => {
-            const saved = JSON.parse(localStorage.getItem('cs_chat_v2') || '[]');
-            saved.forEach(m => addBubble(m.text, m.type, false));
-            const savedEmail = localStorage.getItem('cs_saved_email');
-            if(savedEmail) emailInput.value = savedEmail;
-            checkCooldown();
-        };
-
-        emailInput.addEventListener('input', () => {
-            localStorage.setItem('cs_saved_email', emailInput.value);
-        });
 
         function addBubble(text, type, save = true) {
             const div = document.createElement('div');
@@ -256,14 +261,24 @@
         function showStatus(text, isError = false) {
             statusBubble.innerHTML = `<span class="material-symbols-outlined">${isError ? 'warning' : 'check_circle'}</span> ${text}`;
             statusBubble.style.borderColor = isError ? 'rgba(239, 68, 68, 0.4)' : 'rgba(74, 222, 128, 0.4)';
-            if(isError && submitBtn.classList.contains('locked')) {
+            statusBubble.classList.add('show');
+            if(isError) {
                 statusBubble.classList.remove('shake');
                 void statusBubble.offsetWidth;
                 statusBubble.classList.add('shake');
             }
-            statusBubble.classList.add('show');
             setTimeout(() => statusBubble.classList.remove('show'), 4000);
         }
+
+        window.onload = () => {
+            setLang(currentLang);
+            const saved = JSON.parse(localStorage.getItem('cs_chat_v2') || '[]');
+            saved.forEach(m => addBubble(m.text, m.type, false));
+            if(localStorage.getItem('cs_saved_email')) emailInput.value = localStorage.getItem('cs_saved_email');
+            checkCooldown();
+        };
+
+        emailInput.addEventListener('input', () => localStorage.setItem('cs_saved_email', emailInput.value));
 
         document.getElementById('email-toggle').addEventListener('click', () => {
             emailInput.classList.toggle('expanded');
@@ -273,37 +288,41 @@
         document.getElementById('carspire-form').addEventListener('submit', function(e) {
             e.preventDefault();
             if (checkCooldown()) {
-                showStatus("Cooldown for 7 hours", true);
+                showStatus(i18n[currentLang].cooldown, true);
                 return;
             }
             if (!emailInput.value) {
-                showStatus("Email Required", true);
+                showStatus(i18n[currentLang].emailReq, true);
                 emailInput.classList.add('expanded');
                 emailInput.focus();
                 return;
             }
+
             let currentCount = parseInt(localStorage.getItem('cs_msg_count') || '0') + 1;
             localStorage.setItem('cs_msg_count', currentCount);
-            const msg = document.getElementById('message-input').value;
+            
+            const msg = messageInput.value;
             addBubble(msg, 'user');
-            showStatus("Message Sent Successfully!");
+            showStatus(i18n[currentLang].success);
+            
             fetch(this.action, { method: 'POST', body: new FormData(this), headers: { 'Accept': 'application/json' } });
+            
             this.reset();
             emailInput.value = localStorage.getItem('cs_saved_email') || "";
             emailInput.classList.remove('expanded');
+
             if (currentCount >= 4) {
-                const lockTime = Date.now() + (7 * 60 * 60 * 1000);
-                localStorage.setItem('cs_cooldown_until', lockTime);
+                localStorage.setItem('cs_cooldown_until', Date.now() + (7 * 60 * 60 * 1000));
                 checkCooldown();
             }
+
             setTimeout(() => {
-                addBubble("Your message has been delivered to CarSpire Thailand. We'll reply to your email as soon as possible!", "admin");
+                addBubble(i18n[currentLang].adminReply, "admin");
             }, 2500);
         });
 
-        container.addEventListener('click', (e) => { if (e.detail === 1) { setTimeout(() => { logoImg.classList.remove('shine-trigger'); void logoImg.offsetWidth; logoImg.classList.add('shine-trigger'); }, 200); } });
-        container.addEventListener('dblclick', () => { menu.classList.toggle('active'); logoImg.classList.remove('shine-trigger'); void logoImg.offsetWidth; logoImg.classList.add('shine-trigger'); });
-
+        // 3D Visual Effects
+        container.addEventListener('dblclick', () => menu.classList.toggle('active'));
         document.addEventListener('mousemove', (e) => {
             const rect = container.getBoundingClientRect();
             const dx = e.clientX - (rect.left + rect.width / 2);
@@ -313,7 +332,6 @@
                 const p = (600 - dist) / 600;
                 document.documentElement.style.setProperty('--rx', `${-dy / 15 * p}deg`);
                 document.documentElement.style.setProperty('--ry', `${dx / 15 * p}deg`);
-                orbs.forEach(orb => { orb.style.translate = `${dx * 0.06}px ${dy * 0.06}px`; });
             }
         });
     </script>
